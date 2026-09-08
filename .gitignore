@@ -1,0 +1,29 @@
+# Windows system files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Node / Frontend build files
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Maven / Java build files
+target/
+backend/target/
+.mvn/
+maven/
+*.jar
+*.war
+
+# IDE files
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Log files
+*.log
