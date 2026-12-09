@@ -17,8 +17,8 @@ This project is built **without authentication** (no Spring Security, JWT, or ro
 - **Lucide React** (Clean icon pack)
 
 ### Backend
-- **Java 17** (Long-term Support release)
-- **Spring Boot 3.3.2** (Web REST APIs, Configuration, Lifecycle)
+- **Java 25** (latest Long-term Support release)
+- **Spring Boot 3.5.16** (Web REST APIs, Configuration, Lifecycle)
 - **Spring Data JPA & Hibernate** (ORM & Database Repository layer)
 - **MySQL Driver** (Database connectivity)
 - **Spring Boot Validation** (Request payload validation using Hibernate Validator)
