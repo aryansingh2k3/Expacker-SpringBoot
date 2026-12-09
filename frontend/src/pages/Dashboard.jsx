@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import client from '../api/client';
-import { IndianRupee, ArrowUpRight, TrendingDown, ClipboardList, AlertCircle, Calendar, PlusCircle, PenTool, X } from 'lucide-react';
+import { IndianRupee, ArrowUpRight, TrendingDown, ClipboardList, AlertCircle, Calendar, PenTool, X } from 'lucide-react';
 
 export default function Dashboard() {
   const [expenses, setExpenses] = useState([]);
@@ -21,11 +21,7 @@ export default function Dashboard() {
   const [validationError, setValidationError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -42,7 +38,11 @@ export default function Dashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   // Pre-fill modal field when opened
   const handleOpenModal = () => {
@@ -104,8 +104,9 @@ export default function Dashboard() {
     const currentMonth = today.getMonth(); // 0-indexed
 
     return expenses.filter(item => {
-      const expDate = new Date(item.expenseDate);
-      return expDate.getFullYear() === currentYear && expDate.getMonth() === currentMonth;
+      if (!item.expenseDate) return false;
+      const [year, month] = item.expenseDate.split('-').map(Number);
+      return year === currentYear && (month - 1) === currentMonth;
     }).reduce((sum, item) => sum + Number(item.amount), 0);
   };
 

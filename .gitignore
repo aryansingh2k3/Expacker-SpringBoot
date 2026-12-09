@@ -25,5 +25,11 @@ maven/
 *.sln
 *.swp
 
+# Environment variables
+.env
+.env.*
+!.env.example
+!backend/.env.example
+
 # Log files
 *.log
