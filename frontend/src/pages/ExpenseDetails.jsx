@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import client from '../api/client';
-import { ArrowLeft, Edit2, Trash2, Calendar, Tag, CreditCard, Clock, FileText, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Edit2, Trash2, Calendar, Tag, Clock, FileText, AlertCircle } from 'lucide-react';
 
 export default function ExpenseDetails() {
   const { id } = useParams();
@@ -12,11 +12,7 @@ export default function ExpenseDetails() {
   const [error, setError] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    fetchExpenseDetails();
-  }, [id]);
-
-  const fetchExpenseDetails = async () => {
+  const fetchExpenseDetails = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -28,7 +24,11 @@ export default function ExpenseDetails() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    fetchExpenseDetails();
+  }, [fetchExpenseDetails]);
 
   const handleDelete = async () => {
     if (!window.confirm('Are you sure you want to delete this expense?')) return;

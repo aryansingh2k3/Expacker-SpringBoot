@@ -14,7 +14,7 @@
 	<name>expacker-backend</name>
 	<description>Expacker Backend Expense Tracker</description>
 	<properties>
-		<java.version>25</java.version>
+		<java.version>21</java.version>
 	</properties>
 	<dependencies>
 		<dependency>

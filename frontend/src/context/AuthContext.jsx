@@ -1,31 +1,27 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import client from '../api/client';
 
 const AuthContext = createContext(null);
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  // Restore authentication from localStorage on application start
-  useEffect(() => {
-    try {
-      const storedToken = localStorage.getItem('expacker_token');
-      const storedUser = localStorage.getItem('expacker_user');
-
-      if (storedToken && storedUser) {
-        setToken(storedToken);
-        setUser(JSON.parse(storedUser));
-      }
-    } catch (e) {
-      console.error('Failed to restore auth session:', e);
-      localStorage.removeItem('expacker_token');
-      localStorage.removeItem('expacker_user');
-    } finally {
-      setLoading(false);
+function loadStoredAuth() {
+  try {
+    const storedToken = localStorage.getItem('expacker_token');
+    const storedUser = localStorage.getItem('expacker_user');
+    if (storedToken && storedUser) {
+      return { token: storedToken, user: JSON.parse(storedUser) };
     }
-  }, []);
+  } catch (e) {
+    console.error('Failed to restore auth session:', e);
+    localStorage.removeItem('expacker_token');
+    localStorage.removeItem('expacker_user');
+  }
+  return { token: null, user: null };
+}
+
+export function AuthProvider({ children }) {
+  const [auth, setAuth] = useState(loadStoredAuth);
+  const { user, token } = auth;
+  const loading = false;
 
   // Login handler
   const login = async (email, password) => {
@@ -35,8 +31,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem('expacker_token', jwtToken);
     localStorage.setItem('expacker_user', JSON.stringify(userData));
 
-    setToken(jwtToken);
-    setUser(userData);
+    setAuth({ token: jwtToken, user: userData });
     return userData;
   };
 
@@ -48,8 +43,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem('expacker_token', jwtToken);
     localStorage.setItem('expacker_user', JSON.stringify(userData));
 
-    setToken(jwtToken);
-    setUser(userData);
+    setAuth({ token: jwtToken, user: userData });
     return userData;
   };
 
@@ -57,8 +51,7 @@ export function AuthProvider({ children }) {
   const logout = () => {
     localStorage.removeItem('expacker_token');
     localStorage.removeItem('expacker_user');
-    setToken(null);
-    setUser(null);
+    setAuth({ token: null, user: null });
   };
 
   const value = {

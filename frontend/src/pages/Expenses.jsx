@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import client from '../api/client';
-import { Eye, Edit2, Trash2, Search, Filter, RotateCcw, AlertTriangle, IndianRupee } from 'lucide-react';
+import { Eye, Edit2, Trash2, Search, Filter, RotateCcw, AlertTriangle } from 'lucide-react';
 
 const CATEGORIES = ['Food', 'Travel', 'Shopping', 'Bills', 'Entertainment', 'Other'];
 
@@ -20,11 +20,7 @@ export default function Expenses() {
   const [deleteId, setDeleteId] = useState(null);
   const [deleteTitle, setDeleteTitle] = useState('');
 
-  useEffect(() => {
-    fetchFilteredExpenses();
-  }, [selectedCategory, startDate, endDate]);
-
-  const fetchFilteredExpenses = async () => {
+  const fetchFilteredExpenses = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -33,9 +29,9 @@ export default function Expenses() {
       
       // Determine backend API endpoint based on filter inputs
       if (startDate && endDate) {
-        url = `/expenses/date-range?startDate=${startDate}&endDate=${endDate}`;
+        url = `/expenses/date-range?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`;
       } else if (selectedCategory) {
-        url = `/expenses/category/${selectedCategory}`;
+        url = `/expenses/category/${encodeURIComponent(selectedCategory)}`;
       }
 
       const response = await client.get(url);
@@ -46,7 +42,11 @@ export default function Expenses() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedCategory, startDate, endDate]);
+
+  useEffect(() => {
+    fetchFilteredExpenses();
+  }, [fetchFilteredExpenses]);
 
   const handleClearFilters = () => {
     setSearchTerm('');

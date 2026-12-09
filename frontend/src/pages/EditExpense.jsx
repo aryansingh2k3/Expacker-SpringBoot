@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import client from '../api/client';
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
@@ -22,11 +22,7 @@ export default function EditExpense() {
   const [backendError, setBackendError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    fetchExpenseDetails();
-  }, [id]);
-
-  const fetchExpenseDetails = async () => {
+  const fetchExpenseDetails = useCallback(async () => {
     try {
       setLoading(true);
       setBackendError('');
@@ -45,7 +41,11 @@ export default function EditExpense() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    fetchExpenseDetails();
+  }, [fetchExpenseDetails]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
