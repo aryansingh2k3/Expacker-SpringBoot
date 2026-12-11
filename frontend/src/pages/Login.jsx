@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getApiErrorMessage } from '../api/client';
 import { TrendingUp, Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react';
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, isAuthenticated } = useAuth();
 
   const [formData, setFormData] = useState({
     email: '',
@@ -17,6 +18,10 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
 
   const from = location.state?.from?.pathname || '/';
+
+  if (isAuthenticated) {
+    return <Navigate to={from} replace />;
+  }
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -43,12 +48,10 @@ export default function Login() {
       navigate(from, { replace: true });
     } catch (err) {
       console.error('Login error:', err);
-      if (err.response?.data?.message) {
-        setError(err.response.data.message);
-      } else if (err.response?.status === 401) {
+      if (err.response?.status === 401 && !err.response?.data?.message) {
         setError('Invalid email or password');
       } else {
-        setError('Unable to connect to server. Please ensure backend is running.');
+        setError(getApiErrorMessage(err, 'Unable to sign in. Please try again.'));
       }
     } finally {
       setSubmitting(false);

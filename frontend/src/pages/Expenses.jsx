@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import client from '../api/client';
+import client, { getApiErrorMessage } from '../api/client';
 import { Eye, Edit2, Trash2, Search, Filter, RotateCcw, AlertTriangle } from 'lucide-react';
 
 const CATEGORIES = ['Food', 'Travel', 'Shopping', 'Bills', 'Entertainment', 'Other'];
@@ -35,10 +35,10 @@ export default function Expenses() {
       }
 
       const response = await client.get(url);
-      setExpenses(response.data);
+      setExpenses(Array.isArray(response.data) ? response.data : []);
     } catch (err) {
       console.error(err);
-      setError('Unable to fetch expenses. Please make sure the backend is running.');
+      setError(getApiErrorMessage(err, 'Unable to fetch expenses. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -66,7 +66,7 @@ export default function Expenses() {
       setDeleteTitle('');
     } catch (err) {
       console.error(err);
-      alert('Failed to delete the expense. Please try again.');
+      alert(getApiErrorMessage(err, 'Failed to delete the expense. Please try again.'));
     }
   };
 
@@ -77,10 +77,10 @@ export default function Expenses() {
     const matchesCategory =
       !startDate || !endDate || !selectedCategory
         ? true
-        : item.category.toLowerCase() === selectedCategory.toLowerCase();
+        : (item.category || '').toLowerCase() === selectedCategory.toLowerCase();
 
     // Client-side Title Search filter
-    const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (item.title || '').toLowerCase().includes(searchTerm.toLowerCase());
 
     return matchesCategory && matchesSearch;
   });

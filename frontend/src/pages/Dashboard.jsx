@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import client from '../api/client';
+import client, { getApiErrorMessage } from '../api/client';
 import { IndianRupee, ArrowUpRight, TrendingDown, ClipboardList, AlertCircle, Calendar, PenTool, X } from 'lucide-react';
 
 export default function Dashboard() {
@@ -30,11 +30,13 @@ export default function Dashboard() {
         client.get('/expenses'),
         client.get('/budget')
       ]);
-      setExpenses(expensesRes.data);
-      setBudget(budgetRes.data);
+      setExpenses(Array.isArray(expensesRes.data) ? expensesRes.data : []);
+      if (budgetRes.data && typeof budgetRes.data === 'object') {
+        setBudget(budgetRes.data);
+      }
     } catch (err) {
       console.error(err);
-      setError('Unable to load dashboard data. Please make sure the backend is running.');
+      setError(getApiErrorMessage(err, 'Unable to load dashboard data. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -84,11 +86,7 @@ export default function Dashboard() {
       setIsModalOpen(false);
     } catch (err) {
       console.error(err);
-      if (err.response && err.response.data && err.response.data.message) {
-        setValidationError(err.response.data.message);
-      } else {
-        setValidationError('Failed to save budget limit. Please check your connection.');
-      }
+      setValidationError(getApiErrorMessage(err, 'Failed to save budget limit. Please try again.'));
     } finally {
       setSaving(false);
     }
