@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -22,6 +23,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@TestPropertySource(properties = {
+        "jwt.secret=VGVzdEpXVFNlY3JldEtleUZvckV4cGFja2VySW50ZWdyYXRpb25UZXN0czIwMjY="
+})
 public class AuthAndOwnershipTests {
 
     @Autowired
@@ -266,5 +270,33 @@ public class AuthAndOwnershipTests {
                 .andExpect(jsonPath("$.monthlyLimit").value(0))
                 .andExpect(jsonPath("$.currentMonthExpense").value(0))
                 .andExpect(jsonPath("$.remainingBudget").value(0));
+    }
+
+    @Test
+    @DisplayName("/api/auth/me requires authentication and returns current user for valid JWT")
+    void testAuthMeEndpoint() throws Exception {
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isUnauthorized());
+
+        String email = randomEmail();
+        String token = registerAndGetToken("Me User", email, "passMeUser1");
+
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(email.toLowerCase()))
+                .andExpect(jsonPath("$.name").value("Me User"));
+    }
+
+    @Test
+    @DisplayName("CORS preflight OPTIONS succeeds for production Vercel origin")
+    void testCorsPreflightForProductionOrigin() throws Exception {
+        mockMvc.perform(options("/api/auth/login")
+                        .header("Origin", "https://expacker-spring-boot.vercel.app")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "Content-Type,Authorization"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://expacker-spring-boot.vercel.app"))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
     }
 }

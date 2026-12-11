@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import client from '../api/client';
+import client, { getApiErrorMessage } from '../api/client';
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
 
 const CATEGORIES = ['Food', 'Travel', 'Shopping', 'Bills', 'Entertainment', 'Other'];
@@ -37,7 +37,7 @@ export default function EditExpense() {
       });
     } catch (err) {
       console.error(err);
-      setBackendError('Failed to load expense details. Make sure the backend is running.');
+      setBackendError(getApiErrorMessage(err, 'Failed to load expense details. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -99,6 +99,8 @@ export default function EditExpense() {
       
       const payload = {
         ...formData,
+        title: formData.title.trim(),
+        description: formData.description ? formData.description.trim() : '',
         amount: Number(formData.amount),
       };
 
@@ -107,11 +109,7 @@ export default function EditExpense() {
       navigate('/expenses');
     } catch (err) {
       console.error(err);
-      if (err.response && err.response.data && err.response.data.message) {
-        setBackendError(err.response.data.message);
-      } else {
-        setBackendError('Failed to update expense. Please make sure the backend is running.');
-      }
+      setBackendError(getApiErrorMessage(err, 'Failed to update expense. Please try again.'));
     } finally {
       setSubmitting(false);
     }

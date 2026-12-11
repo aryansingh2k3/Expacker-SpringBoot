@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getApiErrorMessage } from '../api/client';
 import { TrendingUp, User, Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react';
 
 export default function Register() {
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { register, isAuthenticated } = useAuth();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -27,8 +28,16 @@ export default function Register() {
     e.preventDefault();
     setError('');
 
+    if (isAuthenticated) {
+      return;
+    }
+
     if (!formData.name.trim()) {
       setError('Please enter your full name');
+      return;
+    }
+    if (formData.name.trim().length < 2) {
+      setError('Name must be at least 2 characters long');
       return;
     }
     if (!formData.email.trim()) {
@@ -54,15 +63,15 @@ export default function Register() {
       navigate('/', { replace: true });
     } catch (err) {
       console.error('Registration error:', err);
-      if (err.response?.data?.message) {
-        setError(err.response.data.message);
-      } else {
-        setError('Failed to create account. Please ensure backend is running.');
-      }
+      setError(getApiErrorMessage(err, 'Failed to create account. Please try again.'));
     } finally {
       setSubmitting(false);
     }
   };
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">

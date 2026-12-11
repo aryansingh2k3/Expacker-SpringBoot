@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import client from '../api/client';
+import client, { getApiErrorMessage } from '../api/client';
 import { ArrowLeft, Edit2, Trash2, Calendar, Tag, Clock, FileText, AlertCircle } from 'lucide-react';
 
 export default function ExpenseDetails() {
@@ -20,7 +20,7 @@ export default function ExpenseDetails() {
       setExpense(response.data);
     } catch (err) {
       console.error(err);
-      setError('Unable to load expense details. Make sure the backend is running.');
+      setError(getApiErrorMessage(err, 'Unable to load expense details. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -39,7 +39,7 @@ export default function ExpenseDetails() {
       navigate('/expenses');
     } catch (err) {
       console.error(err);
-      alert('Failed to delete expense. Please try again.');
+      alert(getApiErrorMessage(err, 'Failed to delete expense. Please try again.'));
       setDeleting(false);
     }
   };

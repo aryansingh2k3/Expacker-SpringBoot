@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import client from '../api/client';
+import client, { getApiErrorMessage } from '../api/client';
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
 
 const CATEGORIES = ['Food', 'Travel', 'Shopping', 'Bills', 'Entertainment', 'Other'];
@@ -72,6 +72,8 @@ export default function AddExpense() {
       
       const payload = {
         ...formData,
+        title: formData.title.trim(),
+        description: formData.description ? formData.description.trim() : '',
         amount: Number(formData.amount),
       };
 
@@ -80,11 +82,7 @@ export default function AddExpense() {
       navigate('/expenses');
     } catch (err) {
       console.error(err);
-      if (err.response && err.response.data && err.response.data.message) {
-        setBackendError(err.response.data.message);
-      } else {
-        setBackendError('Failed to create expense. Please make sure the backend is running.');
-      }
+      setBackendError(getApiErrorMessage(err, 'Failed to create expense. Please try again.'));
     } finally {
       setSubmitting(false);
     }
