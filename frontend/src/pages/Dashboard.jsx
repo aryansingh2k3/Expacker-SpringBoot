@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import client, { getApiErrorMessage } from '../api/client';
-import { IndianRupee, ArrowUpRight, TrendingDown, ClipboardList, AlertCircle, Calendar, PenTool, X } from 'lucide-react';
+import { IndianRupee, ArrowUpRight, TrendingDown, ClipboardList, AlertCircle, Calendar, PenTool, X, Sparkles } from 'lucide-react';
+import AiAssistantDrawer from '../components/ai/AiAssistantDrawer';
 
 export default function Dashboard() {
   const [expenses, setExpenses] = useState([]);
@@ -20,6 +21,7 @@ export default function Dashboard() {
   const [inputLimit, setInputLimit] = useState('');
   const [validationError, setValidationError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [isAiOpen, setIsAiOpen] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -153,17 +155,27 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Dashboard</h2>
           <p className="text-slate-500 text-sm mt-1">Overview of your financial tracker</p>
         </div>
-        <Link 
-          to="/add" 
-          className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg text-sm transition-all shadow-md shadow-indigo-600/20"
-        >
-          + Add Expense
-        </Link>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsAiOpen(true)}
+            className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition-all shadow-md shadow-violet-600/25 flex items-center space-x-2"
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>Expacker AI</span>
+          </button>
+          <Link 
+            to="/add" 
+            className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 px-5 rounded-lg text-sm transition-all shadow-md shadow-indigo-600/20"
+          >
+            + Add Expense
+          </Link>
+        </div>
       </div>
 
       {/* Cards Grid */}
@@ -386,6 +398,9 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+
+      {/* Expacker AI Assistant Drawer */}
+      <AiAssistantDrawer isOpen={isAiOpen} onClose={() => setIsAiOpen(false)} />
     </div>
   );
 }
